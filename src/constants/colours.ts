@@ -1,0 +1,8 @@
+export const NAVYBACKGROUND = "#2A045E"
+export const NAVYFOREGROUND = "#34056E"
+export const PINKITEM = "#FF2E93"
+export const ORANGEITEM = "#FF6B35"
+export const YELLOWSELECTED = "#F7B839"
+export const YELLOWUNSELECTED = "#FFE66D"
+export const GREYITEM = "#686A65"
+export const WHITEITEM = "#FFFFFF"
