@@ -8,7 +8,7 @@ return (
     <View style={[styles.container, style]}>
         <Image
             source={require("../assets/images/home-header.png")}
-            style={StyleSheet.absoluteFill}
+            style={styles.backgroundImage}
             resizeMode="cover"
         />
 
@@ -18,13 +18,19 @@ return (
 
 const styles = StyleSheet.create({
     container: {
-        height: 130,
+        height: 200,
         justifyContent: "center",
         alignItems: "center",
         overflow: "hidden",
         width: "100%"
     },
+    backgroundImage: {
+        height: "100%",
+        width: "100%"
+    },
     title: {
+        position: 'absolute',
+        zIndex: 1,
         fontSize: 44,
         color: colours.WHITEITEM,
         fontWeight: "bold",
