@@ -12,7 +12,7 @@ export default function Index() {
       
       <WeeklyProgressComponent style={styles.container}></WeeklyProgressComponent>
 
-      <ScrollView>
+      <ScrollView style={styles.scrollContainer}>
         <HomeVocabComponent style={styles.container}></HomeVocabComponent>
         <HomeGrammarComponent style={styles.container}></HomeGrammarComponent>
       </ScrollView>
@@ -32,5 +32,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
+  },
+  scrollContainer: {
+    paddingTop: 10
   }
 });

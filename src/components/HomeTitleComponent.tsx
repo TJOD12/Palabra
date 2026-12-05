@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     },
     title: {
         position: 'absolute',
-        zIndex: 1,
+        zIndex: 1,  
         fontSize: 44,
         color: colours.WHITEITEM,
         fontWeight: "bold",

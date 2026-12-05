@@ -7,6 +7,7 @@ export type CurrentDateComponentProps = ViewProps
 export function CurrentDateComponent({style}: CurrentDateComponentProps) {
     const current = new Date();
     const date = current.toDateString();
+    //Date.prototype.getDay()
 
 return (
     <View style={style}>

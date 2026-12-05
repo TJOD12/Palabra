@@ -1,0 +1,1 @@
+export const vocabData = ['La Casa', 'Comida', 'Cuerpo', 'Entorno', 'Animales', 'Color', 'Trabajo', 'Paises']

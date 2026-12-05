@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     },
     date: {
         position: 'absolute',
-        top: 5,
-        left: 0
+        left: 0,
+        top: 5
     }
 })
