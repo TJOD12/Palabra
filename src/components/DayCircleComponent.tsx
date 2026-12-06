@@ -7,25 +7,21 @@ export type DayCircleComponentProps = ViewProps & {
 
 export function DayCircleComponent({children, style}: DayCircleComponentProps) {
 return (
-    <View style={styles.circle}>
+    <View style={[styles.circleCommon, style]}>
         <Text style={styles.day}>{children}</Text>
     </View>
 )}
 
 
 const styles = StyleSheet.create({
-    circle: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: colours.ORANGEITEM,
+    day: {
+        color: colours.GREYITEM,
+        fontWeight: "bold",
+    },
+    circleCommon: {
         marginHorizontal: 5,
         justifyContent: "center",
         alignItems: "center",
         overflow: "hidden"
-    },
-    day: {
-        color: colours.GREYITEM,
-        fontWeight: "bold"
     }
 })

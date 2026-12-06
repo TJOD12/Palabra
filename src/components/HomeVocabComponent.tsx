@@ -11,8 +11,8 @@ return (
         <Text style={styles.vocabTitle}>Vocab</Text>
         <View style={styles.gridLayout}>
             {
-                cardData.vocabData.map((category, index) => (
-                    <VocabCardComponent key={index}>{category}</VocabCardComponent>
+                cardData.vocabData.map((vocab, index) => (
+                    <VocabCardComponent key={index} path={vocab.category}>{vocab.name}</VocabCardComponent>
                 ))
             }
         </View>
