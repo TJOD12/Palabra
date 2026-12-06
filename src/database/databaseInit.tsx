@@ -1,11 +1,15 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { categoriesData } from './categories/categories';
+import * as casa from '@/database/vocabulary/casa'
 
 export async function databaseInit(db: SQLiteDatabase) {
 
     await db.execAsync(`
         PRAGMA journal_mode = WAL;
         PRAGMA foreign_keys = ON;
+
+        DROP TABLE category;
+        DROP TABLE vocabulary;
 
         CREATE TABLE IF NOT EXISTS category (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,6 +30,12 @@ export async function databaseInit(db: SQLiteDatabase) {
     categories.map((element, index) => (
         insertCategory(db, element.name, element.category)
     ));
+
+    let casaVocab = casa.data
+    casaVocab.map((element, index) => (
+        insertCasaVocab(db, element.category, element.spanish, element.english)
+    ))
+
 }
 
 async function insertCategory(db: SQLiteDatabase, name: string, category: string): Promise<void> {
@@ -40,5 +50,33 @@ async function insertCategory(db: SQLiteDatabase, name: string, category: string
         }
     } catch (error) {
         console.log('Failed to insert category ', error)
+    }
+}
+
+async function getCategoryID(db: SQLiteDatabase, category: string) {
+    const result = await db.getFirstAsync<{ id: number }>(
+        `SELECT id FROM category WHERE route = ?`,
+        [category]
+    );
+    if (!result) {
+        throw new Error(`id Category "${category}" not found`);
+    }
+    console.log(result.id)
+    return result.id;
+}
+
+async function insertCasaVocab(db: SQLiteDatabase, category: string, spanish: string, english: string) {
+    try {
+        const categoryId = await getCategoryID(db, category);
+        const result = await db.runAsync(
+            `INSERT INTO vocabulary (category_id, spanish, english) VALUES (?, ?, ?)`,
+            [categoryId, spanish, english] 
+        );
+
+        if (result.changes > 0) {
+            console.log('Vocab inserted successfully!');
+        }
+    } catch (error) {
+        console.log('Failed to insert vocab ', error)
     }
 }

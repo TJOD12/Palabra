@@ -1,4 +1,27 @@
 const category = 'casa'
 export const data = [
-    { category: category, spanish: 'Puerta', english: 'Door' },
+    { category: category, spanish: 'La casa', english: 'House' },
+    { category: category, spanish: 'La puerta', english: 'Door' },
+    { category: category, spanish: 'La ventana', english: 'Window' },
+    { category: category, spanish: 'La mesa', english: 'Table' },
+    { category: category, spanish: 'La silla', english: 'Chair' },
+    { category: category, spanish: 'La cama', english: 'Bed' },
+    { category: category, spanish: 'La cocina', english: 'Kitchen' },
+    { category: category, spanish: 'El baño', english: 'Bathroom' },
+    { category: category, spanish: 'La habitación', english: 'Bedroom' },
+    { category: category, spanish: 'El salón', english: 'Living room' },
+    { category: category, spanish: 'El suelo', english: 'Floor' },
+    { category: category, spanish: 'El techo', english: 'Ceiling' },
+    { category: category, spanish: 'La pared', english: 'Wall' },
+    { category: category, spanish: 'La llave', english: 'Key' },
+    { category: category, spanish: 'El espejo', english: 'Mirror' },
+    { category: category, spanish: 'El armario', english: 'Wardrobe' },
+    { category: category, spanish: 'La lámpara', english: 'Lamp' },
+    { category: category, spanish: 'El sofá', english: 'Sofa' },
+    { category: category, spanish: 'La nevera', english: 'Fridge' },
+    { category: category, spanish: 'El congelador', english: 'Freezer' },
+    { category: category, spanish: 'El horno', english: 'Oven' },
+    { category: category, spanish: 'El microondas', english: 'Microwave' },
+    { category: category, spanish: 'La lavadora', english: 'Washing machine' },
+    { category: category, spanish: 'La escalera', english: 'Stairs' }
 ] 
