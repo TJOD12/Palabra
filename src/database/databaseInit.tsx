@@ -8,9 +8,6 @@ export async function databaseInit(db: SQLiteDatabase) {
         PRAGMA journal_mode = WAL;
         PRAGMA foreign_keys = ON;
 
-        DROP TABLE category;
-        DROP TABLE vocabulary;
-
         CREATE TABLE IF NOT EXISTS category (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
@@ -27,15 +24,18 @@ export async function databaseInit(db: SQLiteDatabase) {
     `);
 
     let categories = categoriesData
-    categories.map((element, index) => (
-        insertCategory(db, element.name, element.category)
-    ));
+    await Promise.all(
+        categories.map(element =>
+            insertCategory(db, element.name, element.category)
+        )
+    );
 
     let casaVocab = casa.data
-    casaVocab.map((element, index) => (
-        insertCasaVocab(db, element.category, element.spanish, element.english)
-    ))
-
+    await Promise.all (
+        casaVocab.map(element =>
+            insertCasaVocab(db, element.category, element.spanish, element.english)
+        )
+    );
 }
 
 async function insertCategory(db: SQLiteDatabase, name: string, category: string): Promise<void> {
@@ -61,7 +61,6 @@ async function getCategoryID(db: SQLiteDatabase, category: string) {
     if (!result) {
         throw new Error(`id Category "${category}" not found`);
     }
-    console.log(result.id)
     return result.id;
 }
 
@@ -79,4 +78,14 @@ async function insertCasaVocab(db: SQLiteDatabase, category: string, spanish: st
     } catch (error) {
         console.log('Failed to insert vocab ', error)
     }
+}
+
+export async function getVocabByCategory(db: SQLiteDatabase, category: string) {
+    const categoryId = await getCategoryID(db, category);
+    const result = await db.getAllAsync<{ spanish: string; english: string }>(
+        `SELECT spanish, english FROM vocabulary WHERE category_id = ?`,
+        [categoryId]
+    );
+    
+    return result;
 }
