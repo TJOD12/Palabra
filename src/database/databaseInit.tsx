@@ -64,6 +64,18 @@ async function getCategoryID(db: SQLiteDatabase, category: string) {
     return result.id;
 }
 
+export async function getCategoryName(db: SQLiteDatabase, path: string) {
+    const result = await db.getFirstAsync<{ name: string }>(
+        `SELECT name FROM category WHERE route = ?`,
+        [path]
+    );
+    if (!result) {
+        throw new Error(`id Category name "${path}" not found`);
+    }
+    return result.name
+}
+
+
 async function insertCasaVocab(db: SQLiteDatabase, category: string, spanish: string, english: string) {
     try {
         const categoryId = await getCategoryID(db, category);
