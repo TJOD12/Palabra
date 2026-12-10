@@ -10,6 +10,7 @@ export function FlagComponent({path, selected}: FlagComponentProps) {
     const flagSource: Record<string, number> = {
         spanish: require('../assets/images/flags/spanish.webp'),
         english: require('../assets/images/flags/english.webp'),
+        all: require('../assets/images/globe.png'),
     }
 
     return (

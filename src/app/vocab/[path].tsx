@@ -67,10 +67,14 @@ export default function VocabScreen() {
             <View key={index} style={styles.item}>
                 <Text style={[styles.english, styles.hidden]}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
-            </View> : 
+            </View> : language === 'english' ?
             <View key={index} style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={[styles.spanish, styles.hidden]}>{word.spanish}</Text>
+            </View> : 
+            <View key={index} style={styles.item}>
+                <Text style={styles.english}>{word.english}</Text>
+                <Text style={styles.spanish}>{word.spanish}</Text>
             </View>
     ))
 
@@ -79,10 +83,14 @@ export default function VocabScreen() {
             <View key={index} style={styles.item}>
                 <Text style={[styles.english, styles.hidden]}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
-            </View> : 
+            </View> : language === 'english' ?
             <View key={index} style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={[styles.spanish, styles.hidden]}>{word.spanish}</Text>
+            </View> : 
+            <View key={index} style={styles.item}>
+                <Text style={styles.english}>{word.english}</Text>
+                <Text style={styles.spanish}>{word.spanish}</Text>
             </View>
     ))
 
@@ -92,6 +100,9 @@ export default function VocabScreen() {
             <View style={styles.flagContainer}>
                 <Pressable onPress={() => handleFlagPress('spanish')}>
                     <FlagComponent path='spanish' selected={language === 'spanish'}></FlagComponent>
+                </Pressable>
+                <Pressable onPress={() => handleFlagPress('all')}>
+                    <FlagComponent path='all' selected={language === 'all'}></FlagComponent>
                 </Pressable>
                 <Pressable onPress={() => handleFlagPress('english')}>
                     <FlagComponent path='english' selected={language === 'english'}></FlagComponent>
