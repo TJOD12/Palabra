@@ -26,7 +26,7 @@ export function CategoryTitleComponent({path, title}: CategoryTitleComponentProp
 
 const styles = StyleSheet.create({
     header: {
-        height: 200,
+        height: 180,
         borderWidth: 2,
         borderColor: colours.PINKITEM,
         width: "100%"
