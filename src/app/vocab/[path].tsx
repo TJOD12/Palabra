@@ -1,9 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState} from 'react'
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSQLiteContext } from 'expo-sqlite';
 import { getVocabByCategory, getCategoryName } from '@/database/databaseInit';
 import { LoadingComponent } from '@/components/LoadingComponent';
+import { CategoryTitleComponent } from '@/components/CategoryTitleComponent'
+import { LinearGradient } from 'expo-linear-gradient';
+import * as colours from '@/constants/colours';
 
 type Vocab = {
     spanish: string;
@@ -50,32 +53,33 @@ export default function VocabScreen() {
     }, [db, path]);
 
     return (
-        <View>
-            <View style={styles.titleContainer}>
-                <Text style={styles.titleText}>{ vocabName }</Text>
+        <View style={styles.main}>
+            <CategoryTitleComponent path={path} title={vocabName}></CategoryTitleComponent>
+            <View style={styles.scrollContainer}>
+                <ScrollView>
+                    {loading && <LoadingComponent message='Fetching vocab lists'></LoadingComponent>}
+                    {
+                        vocab.map((word, index) => (
+                            <View key={index}>
+                                <Text>{word.english} {word.spanish}</Text>
+                            </View>
+                        ))
+                    }
+                </ScrollView>
             </View>
-            <ScrollView>
-                {loading && <LoadingComponent message='Fetching vocab lists'></LoadingComponent>}
-                {
-                    vocab.map((word, index) => (
-                        <View key={index}>
-                            <Text>{word.english} {word.spanish}</Text>
-                        </View>
-                    ))
-                }
-            </ScrollView>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    titleContainer: {
-        justifyContent: "center",
+    main: {
+        flex: 1,
         alignItems: "center",
-        padding: 20
+        backgroundColor: colours.NAVYBACKGROUND
     },
-    titleText: {
-        fontSize: 38,
-        fontWeight: 'bold'
+    scrollContainer: {
+        flex: 1,
+        width: "100%",
+        paddingTop: 20
     }
 })
