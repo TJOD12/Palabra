@@ -8,6 +8,9 @@ export async function databaseInit(db: SQLiteDatabase) {
         PRAGMA journal_mode = WAL;
         PRAGMA foreign_keys = ON;
 
+        DROP TABLE vocabulary;
+        DROP TABLE category;
+
         CREATE TABLE IF NOT EXISTS category (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
