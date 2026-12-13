@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { categoriesData } from './categories/categories';
-import * as casa from '@/database/vocabulary/casa'
+import * as data from '@/database/vocabulary/data'
 
 export async function databaseInit(db: SQLiteDatabase) {
 
@@ -33,12 +33,14 @@ export async function databaseInit(db: SQLiteDatabase) {
         )
     );
 
-    let casaVocab = casa.data
-    await Promise.all (
-        casaVocab.map(element =>
-            insertCasaVocab(db, element.category, element.spanish, element.english)
-        )
-    );
+    let vocabLists = [data.casa, data.comida, data.cuerpo, data.entorno, data.animales, data.color, data.trabajo, data.enfermo, data.paises]
+    for (let list of vocabLists) {
+        await Promise.all (
+            list.map(element =>
+                insertVocab(db, element.category, element.spanish, element.english)
+            )
+        );
+    }
 }
 
 async function insertCategory(db: SQLiteDatabase, name: string, category: string): Promise<void> {
@@ -79,7 +81,7 @@ export async function getCategoryName(db: SQLiteDatabase, path: string) {
 }
 
 
-async function insertCasaVocab(db: SQLiteDatabase, category: string, spanish: string, english: string) {
+async function insertVocab(db: SQLiteDatabase, category: string, spanish: string, english: string) {
     try {
         const categoryId = await getCategoryID(db, category);
         const result = await db.runAsync(

@@ -8,7 +8,9 @@ export type CategoryTitleComponentProps = {
 
 export function CategoryTitleComponent({path, title}: CategoryTitleComponentProps) {
     const categoryHeaders: Record<string, number> = {
-        casa: require('../assets/images/category-headers/casa.png')
+        casa: require('../assets/images/category-headers/casa.png'),
+        comida: require('../assets/images/category-headers/comida.png'),
+        cuerpo: require('../assets/images/category-headers/cuerpo.png')
     };
 
     return (
