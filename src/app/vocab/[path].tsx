@@ -18,7 +18,7 @@ export default function VocabScreen() {
     const { path } = useLocalSearchParams<{ path: string }>();
     const db = useSQLiteContext();
 
-    const [language, setLanguage] = useState<string>('english')
+    const [language, setLanguage] = useState<string>('all')
     const [vocab, setVocab] = useState<Vocab[]>([])
     const [vocabName, setVocabName] = useState<string>('')
     const [loading, setLoading] = useState(true)
@@ -143,28 +143,28 @@ const styles = StyleSheet.create({
     vocabContainer: {
         flex: 1,
         flexDirection: 'row', 
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         padding: 10,
         columnGap: 10
     },
     listContainer: {
-        
+        flex: 1
     },  
     item: {
         flex: 1,
         flexDirection: 'row', 
         justifyContent: 'flex-start',
         alignItems: 'center',
-        paddingTop: 10,
-        paddingBottom: 10
-        // borderColor: colours.YELLOWUNSELECTED,
-        // borderBottomWidth: 1
+        marginTop: 5,
+        marginBottom: 5,
+        backgroundColor: colours.NAVYFOREGROUND,
+        borderRadius: 15,
+        height: 60,
     },
     english: {
         fontSize: 14,
         color: colours.WHITEITEM,
-        paddingLeft: 5,
-        paddingRight: 2,
+        paddingLeft: 10,
         width: 85,
         flexWrap: 'wrap'
     },
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: colours.ORANGEITEM,
         paddingLeft: 2,
-        paddingRight: 5,
+        paddingRight: 2,
         width: 85,
         flexWrap: 'wrap'
     },
