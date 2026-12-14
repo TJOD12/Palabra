@@ -8,11 +8,8 @@ import { CategoryTitleComponent } from '@/components/CategoryTitleComponent'
 import { LinearGradient } from 'expo-linear-gradient';
 import * as colours from '@/constants/colours';
 import { FlagComponent } from '@/components/FlagComponent';
-
-type Vocab = {
-    spanish: string;
-    english: string;
-};
+import { ExerciseOverlayComponent } from '@/components/ExerciseOverlayComponent';
+import { Vocab } from '@/types'
 
 export default function VocabScreen() {
     const { path } = useLocalSearchParams<{ path: string }>();
@@ -22,6 +19,8 @@ export default function VocabScreen() {
     const [vocab, setVocab] = useState<Vocab[]>([])
     const [vocabName, setVocabName] = useState<string>('')
     const [loading, setLoading] = useState(true)
+    const [exerciseOverlay, setExerciseOverlay] = useState(false)
+    const [selectedItem, setSelectedItem] = useState<Vocab>({spanish: '', english: ''})
     useEffect(() => {
         async function fetchVocab() {
             try {
@@ -58,65 +57,76 @@ export default function VocabScreen() {
         setLanguage(lang);
     }
 
+    const handleItemPress = (word: Vocab) => {
+        setSelectedItem(word);
+        setExerciseOverlay(true);
+        console.log("Selected Item:", word.english, word.spanish)
+    }
+
     const mid = Math.ceil(vocab.length / 2);
     const firstCol = vocab.slice(0, mid);
     const secondCol = vocab.slice(mid);
 
     const vocabItemsFirst = firstCol.map((word, index) => (
         language === 'spanish' ? 
-            <View key={index} style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
                 <Text style={[styles.english, styles.hidden]}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
-            </View> : language === 'english' ?
-            <View key={index} style={styles.item}>
+            </View></Pressable> : language === 'english' ?
+            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={[styles.spanish, styles.hidden]}>{word.spanish}</Text>
-            </View> : 
-            <View key={index} style={styles.item}>
+            </View></Pressable> : 
+            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
-            </View>
+            </View></Pressable>
     ))
 
     const vocabItemsSecond = secondCol.map((word, index) => (
         language === 'spanish' ? 
-            <View key={index} style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
                 <Text style={[styles.english, styles.hidden]}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
-            </View> : language === 'english' ?
-            <View key={index} style={styles.item}>
+            </View></Pressable> : language === 'english' ?
+            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={[styles.spanish, styles.hidden]}>{word.spanish}</Text>
-            </View> : 
-            <View key={index} style={styles.item}>
+            </View></Pressable> : 
+            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
-            </View>
+            </View></Pressable>
     ))
 
     return (
-        <View style={styles.main}>
-            <CategoryTitleComponent path={path} title={vocabName}></CategoryTitleComponent>
-            <View style={styles.flagContainer}>
-                <Pressable onPress={() => handleFlagPress('spanish')}>
-                    <FlagComponent path='spanish' selected={language === 'spanish'}></FlagComponent>
-                </Pressable>
-                <Pressable onPress={() => handleFlagPress('all')}>
-                    <FlagComponent path='all' selected={language === 'all'}></FlagComponent>
-                </Pressable>
-                <Pressable onPress={() => handleFlagPress('english')}>
-                    <FlagComponent path='english' selected={language === 'english'}></FlagComponent>
-                </Pressable>
+        <View style={{ flex: 1 }}>
+            <View style={styles.main}>
+                <CategoryTitleComponent path={path} title={vocabName}></CategoryTitleComponent>
+                <View style={styles.flagContainer}>
+                    <Pressable onPress={() => handleFlagPress('spanish')}>
+                        <FlagComponent path='spanish' selected={language === 'spanish'}></FlagComponent>
+                    </Pressable>
+                    <Pressable onPress={() => handleFlagPress('all')}>
+                        <FlagComponent path='all' selected={language === 'all'}></FlagComponent>
+                    </Pressable>
+                    <Pressable onPress={() => handleFlagPress('english')}>
+                        <FlagComponent path='english' selected={language === 'english'}></FlagComponent>
+                    </Pressable>
+                </View>
+                <View style={styles.scrollContainer}>
+                    <ScrollView>
+                        {loading && <LoadingComponent message='Fetching vocab lists'></LoadingComponent>}
+                        <View style={styles.vocabContainer}>
+                            <View style={styles.listContainer}>{vocabItemsFirst}</View>
+                            <View style={styles.listContainer}>{vocabItemsSecond}</View>
+                        </View>
+                    </ScrollView>
+                </View>
             </View>
-            <View style={styles.scrollContainer}>
-                <ScrollView>
-                    {loading && <LoadingComponent message='Fetching vocab lists'></LoadingComponent>}
-                    <View style={styles.vocabContainer}>
-                        <View style={styles.listContainer}>{vocabItemsFirst}</View>
-                        <View style={styles.listContainer}>{vocabItemsSecond}</View>
-                    </View>
-                </ScrollView>
-            </View>
+            {
+                exerciseOverlay && (<ExerciseOverlayComponent word={selectedItem} spanish={language === 'spanish'} onClose={() => setExerciseOverlay(false)}/>)
+            }
         </View>
     );
 }
