@@ -1,5 +1,5 @@
-import {useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from "react-native";
+import {useEffect, useState } from 'react';
+import { Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from "react-native";
 import * as colours from '@/constants/colours';
 import { Vocab } from '@/types'
 
@@ -11,6 +11,22 @@ export type ExerciseOverlayComponentProps = ViewProps & {
 
 export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverlayComponentProps) {
     const [answer, setAnswer] = useState('');
+    const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+    useEffect(() => {
+        const moveUp = Keyboard.addListener('keyboardDidShow', () => {
+            setKeyboardOpen(true);
+        })
+
+        const moveDown = Keyboard.addListener('keyboardDidHide', () => {
+            setKeyboardOpen(false);
+        })
+
+        return () => {
+            moveUp.remove();
+            moveDown.remove();
+        };
+    }, []);
 
     const displayExercise = (spanish: boolean) => {
         return spanish ? 
@@ -18,8 +34,11 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             <View style={styles.titleContainer}>
                 <Text style={styles.titleText}>Ejercicio</Text>
             </View>
+            <View style={styles.translateTextContainer}>
+                <Text style={styles.translateText}>Traduce la siguiente palabra</Text>
+            </View>
             <View style={styles.exerciseLine}>
-                <Text>{ word.spanish }: </Text>
+                <Text style={styles.inputBoxLabel}>"{ word.spanish }" </Text>
                 <TextInput placeholder="inglés..." value={answer} onChangeText={setAnswer} style={styles.inputBox}></TextInput>
             </View>
         </View> :
@@ -27,8 +46,11 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             <View style={styles.titleContainer}>
                 <Text style={styles.titleText}>Exercise</Text>
             </View>
+            <View style={styles.translateTextContainer}>
+                <Text style={styles.translateText}>Translate the following word</Text>
+            </View>
             <View style={styles.exerciseLine}>
-                <Text style={styles.inputBoxLabel}>{ word.english }: </Text>
+                <Text style={styles.inputBoxLabel}>"{ word.english }" </Text>
                 <TextInput placeholder="spanish..." value={answer} onChangeText={setAnswer} style={styles.inputBox}></TextInput>
             </View>
         </View>
@@ -36,11 +58,15 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
 
     return (
         <View style={styles.main}>
-            <View style={styles.exerciseCard}>
-                <Pressable onPress={onClose}>
-                    <Text>✕</Text>
-                </Pressable>
-                {displayExercise(spanish)}
+            <View style={[styles.exerciseCard, { marginBottom: keyboardOpen ? 100 : 0 }]}>
+                <View style={styles.xContainer}>
+                    <Pressable onPress={onClose}>
+                        <Text style={styles.xText}>✕</Text>
+                    </Pressable>
+                </View>
+                <View style={styles.exerciseBody}>
+                    {displayExercise(spanish)}
+                </View>
                 <Pressable>
                     <View style={styles.checkButton}>
                         <Text style={styles.checkButtonText}>Check!</Text>
@@ -63,38 +89,63 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             justifyContent: 'center',
             alignItems: 'center',
         }, 
+        xContainer: {
+            justifyContent: 'center',
+            alignItems: 'flex-end',
+            paddingTop: 5
+        },
+        xText: {
+            position: 'absolute',
+            fontSize: 25,
+            color: colours.ORANGEITEM,
+            fontWeight: 'bold',
+        },
         titleContainer: {
             justifyContent: 'center',
             alignItems: 'center',
-            padding: 20
+            padding: 5,
+            paddingBottom: 5
+        },
+        translateText: {
+            color: colours.GREYITEM
+        },
+        translateTextContainer: {
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginTop: 10,
+            marginBottom: 10
         },
         exerciseCard: {
             width: '80%',
-            height: '30%',
-            marginBottom: 30,
-            paddingLeft: 40,
-            paddingRight: 40, 
+            height: '35%',
+            paddingLeft: 35,
+            paddingRight: 35, 
             borderWidth: 2,
             borderColor: colours.ORANGEITEM,
             borderRadius: 16,
             backgroundColor: colours.WHITEITEM
         },
         titleText: {
-            fontSize: 30
+            fontSize: 25
+        },
+        exerciseBody: {
+            marginTop: 10,
+            marginBottom: 10,
         },
         spanish: {
 
         },
         exerciseLine: {
-            flexDirection: 'row', 
-            justifyContent: 'space-between',
-            alignItems: 'center'
+            flexDirection: 'column', 
+            alignItems: 'center',
+            gap: 20,
+            width: '100%'
         },
         checkButton: {
-            backgroundColor: '#3A7',
+            backgroundColor: colours.PINKITEM,
             justifyContent: 'flex-start',
             alignItems: 'center',
-            padding: 10,
+            padding: 12,
             borderRadius: 30
         },
         checkButtonText: {
@@ -103,17 +154,19 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             fontSize: 18
         },
         inputBoxLabel: {
-            color: colours.NAVYBACKGROUND,
+            color: colours.NAVYFOREGROUND,
+            fontSize: 20,
+            fontStyle: 'italic',
         },
         inputBox: {
             height: 50,
             backgroundColor: colours.WHITEITEM,
             borderRadius: 10,
             borderWidth: 2,
-            borderColor: colours.PINKITEM,
+            borderColor: colours.ORANGEITEM,
             padding: 12,
             fontSize: 16,
             color: colours.NAVYBACKGROUND,
-            width: '60%',
+            width: '100%',
         }
     })

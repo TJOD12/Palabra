@@ -10,7 +10,10 @@ export function CategoryTitleComponent({path, title}: CategoryTitleComponentProp
     const categoryHeaders: Record<string, number> = {
         casa: require('../assets/images/category-headers/casa.png'),
         comida: require('../assets/images/category-headers/comida.png'),
-        cuerpo: require('../assets/images/category-headers/cuerpo.png')
+        cuerpo: require('../assets/images/category-headers/cuerpo.png'),
+        entorno: require('../assets/images/category-headers/entorno.png'),
+        animales: require('../assets/images/category-headers/animales.png'),
+        color: require('../assets/images/category-headers/colors.png')
     };
 
     return (
