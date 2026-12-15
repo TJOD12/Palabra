@@ -1,5 +1,6 @@
 import {useEffect, useState } from 'react';
 import { Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from "react-native";
+import { useSQLiteContext } from 'expo-sqlite';
 import * as colours from '@/constants/colours';
 import { Vocab } from '@/types'
 
@@ -10,8 +11,11 @@ export type ExerciseOverlayComponentProps = ViewProps & {
 }
 
 export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverlayComponentProps) {
+    const db = useSQLiteContext();
+
     const [answer, setAnswer] = useState('');
     const [keyboardOpen, setKeyboardOpen] = useState(false);
+    const [isCorrect, setIsCorrect] = useState(false);
 
     useEffect(() => {
         const moveUp = Keyboard.addListener('keyboardDidShow', () => {
@@ -56,6 +60,31 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
         </View>
     }
 
+    const handleCheckRequest = (userInput: string) => {
+        if (spanish) {
+            if (userInput.toLowerCase().trim() === word.english.toLowerCase()) {
+                console.log('correct')
+                setIsCorrect(true);
+            } else {
+                console.log('incorrect')
+                setIsCorrect(false);
+            }
+        } else {
+            if (userInput.toLowerCase().trim() === word.spanish.toLowerCase()) {
+                setIsCorrect(true);
+                console.log('correct')
+            } else {
+                console.log('incorrect', userInput.toLowerCase(), word.english.toLowerCase())
+                setIsCorrect(false);
+            }
+        }
+    }
+
+    const feedbackMessage = 
+        isCorrect === null ? '' :
+        isCorrect ? '¡Correcto!' :
+        '¡Incorrecto!';
+
     return (
         <View style={styles.main}>
             <View style={[styles.exerciseCard, { marginBottom: keyboardOpen ? 100 : 0 }]}>
@@ -64,11 +93,26 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
                         <Text style={styles.xText}>✕</Text>
                     </Pressable>
                 </View>
-                <View style={styles.exerciseBody}>
-                    {displayExercise(spanish)}
-                </View>
-                <Pressable>
-                    <View style={styles.checkButton}>
+                { !isCorrect && (
+                    <View style={styles.exerciseBody} >
+                        {displayExercise(spanish)}
+                    </View>
+                )}
+                { isCorrect && (
+                    <View style={styles.successContainer} >
+                        <View style={styles.titleContainer}>
+                            <Text style={styles.titleText}>{feedbackMessage}</Text>
+                        </View>
+                        <View style={styles.translateTextContainer}>
+                            <Text style={styles.correctAnswerLabel}>{spanish ? word.english : word.spanish}</Text>
+                        </View>
+                        <View>
+                            <Text>"{word.spanish}" = "{word.english}"</Text>
+                        </View>
+                    </View>
+                )}
+                <Pressable onPress={() => handleCheckRequest(answer)}>
+                    <View style={[styles.checkButton, isCorrect === true && styles.correct]}>
                         <Text style={styles.checkButtonText}>Check!</Text>
                     </View>
                 </Pressable>
@@ -148,6 +192,12 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             padding: 12,
             borderRadius: 30
         },
+        correct: {
+            backgroundColor: 'rgb(29, 135, 75)',
+        },
+        incorrect: {
+            backgroundColor: 'rgb(212, 16, 32)',
+        },
         checkButtonText: {
             color: colours.WHITEITEM,
             fontWeight: 'bold',
@@ -168,5 +218,18 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             fontSize: 16,
             color: colours.NAVYBACKGROUND,
             width: '100%',
+        },
+        successContainer: {
+            marginTop: 40,
+            marginBottom: 20,
+            flexDirection: 'column', 
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 10,
+        },
+        correctAnswerLabel: {
+            color: 'rgb(29, 135, 75)',
+            fontSize: 25,
+            fontStyle: 'italic',
         }
     })

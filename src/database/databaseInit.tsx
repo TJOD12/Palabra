@@ -1,6 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { categoriesData } from './categories/categories';
 import * as data from '@/database/vocabulary/data'
+import { VocabCardComponentProps } from '@/components/VocabCardComponent';
+import { Vocab } from '@/types';
 
 export async function databaseInit(db: SQLiteDatabase) {
 
@@ -106,3 +108,28 @@ export async function getVocabByCategory(db: SQLiteDatabase, category: string) {
     
     return result;
 }
+
+// export async function checkVocabAnswer(db: SQLiteDatabase, userInput: string, spanish: boolean, word: Vocab) {
+//     // If span ish is set to true, then the user input will be english so we must fetch the english of that spanish word and compare to the user input
+//     if (spanish) {
+//         try {
+//             const result = await db.getFirstAsync<{ english: string }>(
+//                 `SELECT english FROM vocabulary WHERE english = ?`,
+//                 []
+//             );
+//             return result?.english === userInput;
+//         } catch (error) {
+//             console.log('Failed to check word ', error)
+//         }
+//     } else {
+//         try {
+//             const result = await db.getFirstAsync<{ english: string }>(
+//                 `SELECT id FROM vocabulary WHERE english LIKE '%?%'`,
+//                 [word]
+//             );
+//             return result?.english
+//         } catch (error) {
+//             console.log('Failed to check word ', error)
+//         }
+//     }
+// }
