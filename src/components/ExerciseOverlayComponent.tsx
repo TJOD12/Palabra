@@ -7,10 +7,11 @@ import { Vocab } from '@/types'
 export type ExerciseOverlayComponentProps = ViewProps & {
     word: Vocab,
     spanish: boolean,
-    onClose: () => void
+    onClose: () => void,
+    onMoveOn: () => void
 }
 
-export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverlayComponentProps) {
+export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: ExerciseOverlayComponentProps) {
     const db = useSQLiteContext();
 
     const [answer, setAnswer] = useState('');
@@ -61,21 +62,27 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
     }
 
     const handleCheckRequest = (userInput: string) => {
-        if (spanish) {
-            if (userInput.toLowerCase().trim() === word.english.toLowerCase()) {
-                console.log('correct')
-                setIsCorrect(true);
-            } else {
-                console.log('incorrect')
-                setIsCorrect(false);
-            }
+        console.log("Pressed move on: ", isCorrect)
+        if (isCorrect) {
+            onMoveOn();
+            setIsCorrect(false);
         } else {
-            if (userInput.toLowerCase().trim() === word.spanish.toLowerCase()) {
-                setIsCorrect(true);
-                console.log('correct')
+            if (spanish) {
+                if (userInput.toLowerCase().trim() === word.english.toLowerCase()) {
+                    console.log('correct')
+                    setIsCorrect(true);
+                } else {
+                    console.log('incorrect')
+                    setIsCorrect(false);
+                }
             } else {
-                console.log('incorrect', userInput.toLowerCase(), word.english.toLowerCase())
-                setIsCorrect(false);
+                if (userInput.toLowerCase().trim() === word.spanish.toLowerCase()) {
+                    setIsCorrect(true);
+                    console.log('correct')
+                } else {
+                    console.log('incorrect', userInput.toLowerCase(), word.english.toLowerCase())
+                    setIsCorrect(false);
+                }
             }
         }
     }
@@ -107,13 +114,13 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
                             <Text style={styles.correctAnswerLabel}>{spanish ? word.english : word.spanish}</Text>
                         </View>
                         <View>
-                            <Text>"{word.spanish}" = "{word.english}"</Text>
+                            <Text style={styles.translateText}>"{word.spanish}" = "{word.english}"</Text>
                         </View>
                     </View>
                 )}
                 <Pressable onPress={() => handleCheckRequest(answer)}>
                     <View style={[styles.checkButton, isCorrect === true && styles.correct]}>
-                        <Text style={styles.checkButtonText}>Check!</Text>
+                        <Text style={styles.checkButtonText}>{isCorrect ? 'Next word →' : 'Check!'}</Text>
                     </View>
                 </Pressable>
             </View>
@@ -193,7 +200,7 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             borderRadius: 30
         },
         correct: {
-            backgroundColor: 'rgb(29, 135, 75)',
+            backgroundColor: colours.GREENSUCCESS,
         },
         incorrect: {
             backgroundColor: 'rgb(212, 16, 32)',
@@ -220,7 +227,7 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             width: '100%',
         },
         successContainer: {
-            marginTop: 40,
+            marginTop: 20,
             marginBottom: 20,
             flexDirection: 'column', 
             justifyContent: 'center',
@@ -228,8 +235,8 @@ export function ExerciseOverlayComponent({word, spanish, onClose}: ExerciseOverl
             gap: 10,
         },
         correctAnswerLabel: {
-            color: 'rgb(29, 135, 75)',
-            fontSize: 25,
+            color: colours.GREENSUCCESS,
+            fontSize: 30,
             fontStyle: 'italic',
         }
     })

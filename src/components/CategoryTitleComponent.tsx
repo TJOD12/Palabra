@@ -13,7 +13,9 @@ export function CategoryTitleComponent({path, title}: CategoryTitleComponentProp
         cuerpo: require('../assets/images/category-headers/cuerpo.png'),
         entorno: require('../assets/images/category-headers/entorno.png'),
         animales: require('../assets/images/category-headers/animales.png'),
-        color: require('../assets/images/category-headers/colors.png')
+        color: require('../assets/images/category-headers/colors.png'),
+        trabajo: require('../assets/images/category-headers/trabajo.png'),
+        enfermo: require('../assets/images/category-headers/enfermo.png')
     };
 
     return (

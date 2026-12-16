@@ -21,6 +21,8 @@ export default function VocabScreen() {
     const [loading, setLoading] = useState(true)
     const [exerciseOverlay, setExerciseOverlay] = useState(false)
     const [selectedItem, setSelectedItem] = useState<Vocab>({spanish: '', english: ''})
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [currentArray, setCurrentArray] = useState<Vocab[]>([]);
     useEffect(() => {
         async function fetchVocab() {
             try {
@@ -53,31 +55,47 @@ export default function VocabScreen() {
         fetchVocabCategoryName();
     }, [db, path]);
 
+    useEffect(() => {
+        console.log("Selected item updated:", selectedItem);
+    }, [selectedItem]);
+
     const handleFlagPress = (lang: string) => {
         setLanguage(lang);
-    }
-
-    const handleItemPress = (word: Vocab) => {
-        setSelectedItem(word);
-        setExerciseOverlay(true);
-        console.log("Selected Item:", word.english, word.spanish)
     }
 
     const mid = Math.ceil(vocab.length / 2);
     const firstCol = vocab.slice(0, mid);
     const secondCol = vocab.slice(mid);
 
+    const handleItemPress = (word: Vocab, firstArray: boolean, index: number) => {
+        const selectedArray = firstArray ? firstCol : secondCol;
+        setSelectedItem(word);
+        setCurrentArray(selectedArray);
+        setCurrentIndex(index);
+        setExerciseOverlay(true);
+        console.log("Selected Item:", word.english, word.spanish)
+    };
+
+    const displayNextWord = () => {
+        const nextIndex = currentIndex + 1;
+
+        if (nextIndex < currentArray.length) {
+            setCurrentIndex(nextIndex);
+            setSelectedItem(currentArray[nextIndex]);
+        }
+    };
+
     const vocabItemsFirst = firstCol.map((word, index) => (
         language === 'spanish' ? 
-            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word, true, index)} key={index}><View style={styles.item}>
                 <Text style={[styles.english, styles.hidden]}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
             </View></Pressable> : language === 'english' ?
-            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word, true, index)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={[styles.spanish, styles.hidden]}>{word.spanish}</Text>
             </View></Pressable> : 
-            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word, true, index)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
             </View></Pressable>
@@ -85,15 +103,15 @@ export default function VocabScreen() {
 
     const vocabItemsSecond = secondCol.map((word, index) => (
         language === 'spanish' ? 
-            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word, false, index)} key={index}><View style={styles.item}>
                 <Text style={[styles.english, styles.hidden]}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
             </View></Pressable> : language === 'english' ?
-            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word, false, index)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={[styles.spanish, styles.hidden]}>{word.spanish}</Text>
             </View></Pressable> : 
-            <Pressable onPress={() => handleItemPress(word)} key={index}><View style={styles.item}>
+            <Pressable onPress={() => handleItemPress(word, false, index)} key={index}><View style={styles.item}>
                 <Text style={styles.english}>{word.english}</Text>
                 <Text style={styles.spanish}>{word.spanish}</Text>
             </View></Pressable>
@@ -125,7 +143,7 @@ export default function VocabScreen() {
                 </View>
             </View>
             {
-                exerciseOverlay && (<ExerciseOverlayComponent word={selectedItem} spanish={language === 'spanish'} onClose={() => setExerciseOverlay(false)}/>)
+                exerciseOverlay && (<ExerciseOverlayComponent word={selectedItem} spanish={language === 'spanish'} onClose={() => setExerciseOverlay(false)} onMoveOn={() => displayNextWord()}/>)
             }
         </View>
     );
