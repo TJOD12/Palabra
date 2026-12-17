@@ -5,6 +5,7 @@ import * as colours from "@/constants/colours"
 import { getVocabCurrent, getVocabTotal } from "@/database/databaseInit";
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
+import { ProgressBar } from "./ProgressBar";
 
 export type VocabProgressBarComponentProps = ViewProps
 
@@ -39,18 +40,29 @@ export function VocabProgressBarComponent({style}: VocabProgressBarComponentProp
     );
 
     return (
-        <View>
+        <View style={styles.container}>
+            <View style={styles.progressBarContainer}>
+                <ProgressBar progress={vocabCurrent/100}></ProgressBar>
+            </View>
             <View>
-                <Text>Vocab </Text>
-                <View></View>
-                <View>
-                    <Text>{vocabCurrent} / {vocabTotal}</Text>
-                </View>
+                <Text style={styles.progressText}>{vocabCurrent} / {vocabTotal}</Text>
             </View>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-
+    container: {
+        flexDirection: 'column',
+        alignItems: 'center',
+        width: '50%',
+        margin: 10
+    },
+    progressBarContainer: {
+        flex: 1,
+        width: '100%'
+    },
+    progressText: {
+        color: colours.WHITEITEM
+    }
 })

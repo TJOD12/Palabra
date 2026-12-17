@@ -63,7 +63,6 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
     }
 
     const handleCheckRequest = (userInput: string) => {
-        console.log("Pressed move on: ", isCorrect)
         if (isCorrect) {
             onMoveOn();
             setIsCorrect(false);
