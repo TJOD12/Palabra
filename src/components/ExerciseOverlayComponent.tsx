@@ -3,6 +3,7 @@ import { Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View, type Vie
 import { useSQLiteContext } from 'expo-sqlite';
 import * as colours from '@/constants/colours';
 import { Vocab } from '@/types'
+import { setVocabLearned } from '@/database/databaseInit';
 
 export type ExerciseOverlayComponentProps = ViewProps & {
     word: Vocab,
@@ -62,7 +63,6 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
     }
 
     const handleCheckRequest = (userInput: string) => {
-        console.log("Pressed move on: ", isCorrect)
         if (isCorrect) {
             onMoveOn();
             setIsCorrect(false);
@@ -70,6 +70,7 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
             if (spanish) {
                 if (userInput.toLowerCase().trim() === word.english.toLowerCase()) {
                     console.log('correct')
+                    setVocabLearned(db, word);
                     setIsCorrect(true);
                 } else {
                     console.log('incorrect')
@@ -77,8 +78,9 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
                 }
             } else {
                 if (userInput.toLowerCase().trim() === word.spanish.toLowerCase()) {
-                    setIsCorrect(true);
                     console.log('correct')
+                    setVocabLearned(db, word);
+                    setIsCorrect(true);
                 } else {
                     console.log('incorrect', userInput.toLowerCase(), word.english.toLowerCase())
                     setIsCorrect(false);

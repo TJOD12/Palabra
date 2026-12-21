@@ -24,6 +24,7 @@ export async function databaseInit(db: SQLiteDatabase) {
             category_id INTEGER NOT NULL,
             spanish TEXT NOT NULL,
             english TEXT NOT NULL,
+            learned INTEGER NOT NULL DEFAULT 0,
             FOREIGN KEY (category_id) REFERENCES category(id)
         );
     `);
@@ -107,6 +108,46 @@ export async function getVocabByCategory(db: SQLiteDatabase, category: string) {
     );
     
     return result;
+}
+
+export async function getVocabWord(db: SQLiteDatabase, word: Vocab) { 
+    const result = await db.getFirstAsync<{ id: number }>(
+        `SELECT id FROM vocabulary WHERE spanish = ? AND english = ?`,
+        [word.spanish, word.english]
+    );
+    if (!result) {
+        throw new Error(`Couldn't get id for this word "${word}"`);
+    }
+    return result.id
+}
+
+export async function getVocabTotal(db: SQLiteDatabase) {
+    const result = await db.getAllAsync<{ spanish: string; english: string }>(
+        `SELECT spanish, english FROM vocabulary`
+    );
+
+    return result.length;
+}
+
+export async function setVocabLearned(db: SQLiteDatabase, word: Vocab) {
+    try {
+        const id = await getVocabWord(db, word);
+        const result =  await db.runAsync(
+            `UPDATE vocabulary SET learned = 1 WHERE id = ?`,
+            [id]
+        );
+        console.log("Successfully updated to learned: ", word)
+    } catch(error) {
+        console.log("failed to update word as learned")
+    }
+}
+
+export async function getVocabCurrent(db: SQLiteDatabase) {
+    const result = await db.getAllAsync<{ spanish: string; english: string }>(
+        `SELECT spanish, english FROM vocabulary WHERE learned = 1`
+    );
+
+    return result.length;
 }
 
 // export async function checkVocabAnswer(db: SQLiteDatabase, userInput: string, spanish: boolean, word: Vocab) {
