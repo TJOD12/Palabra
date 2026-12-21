@@ -44,7 +44,7 @@ export function VocabProgressBarComponent({style}: VocabProgressBarComponentProp
             <View style={styles.progressBarContainer}>
                 <ProgressBar progress={vocabCurrent/100}></ProgressBar>
             </View>
-            <View>
+            <View style={styles.progressTextContainer}>
                 <Text style={styles.progressText}>{vocabCurrent} / {vocabTotal}</Text>
             </View>
         </View>
@@ -64,5 +64,8 @@ const styles = StyleSheet.create({
     },
     progressText: {
         color: colours.WHITEITEM
+    },
+    progressTextContainer: {
+        margin: 10
     }
 })

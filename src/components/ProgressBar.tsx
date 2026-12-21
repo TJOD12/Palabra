@@ -8,14 +8,15 @@ export type ProgressBarProps = ViewProps & {
 
 export function ProgressBar({ progress }: ProgressBarProps) {
     const percent = Math.max(0, Math.min(1, progress)) * 100
-    console.log(percent)
 
     return (
         <View style={{
             width: '100%',
             height: 12,
             borderRadius: 15,
-            backgroundColor: '#e5e7eb',
+            borderColor: colours.YELLOWUNSELECTED,
+            borderWidth: .75,
+            backgroundColor: colours.WHITEITEM,
             overflow: 'hidden'
         }}>
             <LinearGradient 

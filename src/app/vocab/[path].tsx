@@ -181,20 +181,22 @@ const styles = StyleSheet.create({
     item: {
         flex: 1,
         flexDirection: 'row', 
-        justifyContent: 'flex-start',
+        justifyContent: 'center',
         alignItems: 'center',
         marginTop: 5,
         marginBottom: 5,
         backgroundColor: colours.NAVYFOREGROUND,
         borderRadius: 15,
         height: 60,
+        borderWidth: 1,
+        borderColor: colours.ORANGEITEM
     },
     english: {
         fontSize: 14,
         color: colours.WHITEITEM,
-        paddingLeft: 10,
         width: 85,
-        flexWrap: 'wrap'
+        flexWrap: 'wrap',
+        textAlign: 'center'
     },
     spanish: {
         fontSize: 14,
@@ -202,7 +204,8 @@ const styles = StyleSheet.create({
         paddingLeft: 2,
         paddingRight: 2,
         width: 85,
-        flexWrap: 'wrap'
+        flexWrap: 'wrap',
+        textAlign: 'center'
     },
     hidden: {
         opacity: 0
