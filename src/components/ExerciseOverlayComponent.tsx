@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import * as colours from '@/constants/colours';
 import { Vocab } from '@/types'
 import { setVocabLearned } from '@/database/databaseInit';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 
 export type ExerciseOverlayComponentProps = ViewProps & {
     word: Vocab,
@@ -89,9 +90,46 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
         }
     }
 
-    const playAudio = (wordSound: string) => {
-        console.log("Playing audio for this: ", wordSound)
+    //////////////////// Audio stuff //////////////////// 
+    const audioPlayer = useAudioPlayer(null);
+
+    const audioFilesSpanish = require.context(
+        '../assets/audio/spanish',
+        false,
+        /\.mp3$/
+    );
+
+    const audioFilesEnglish = require.context(
+        '../assets/audio/english',
+        false,
+        /\.mp3$/
+    );
+
+    const playAudio = (word: Vocab) => {
+        console.log("Playing audio for this: ", word);
+        //let filePath = spanish ? audioFilesSpanish : audioFilesEnglish;
+        let filePath;
+        let key;
+        if (spanish) {
+            filePath = audioFilesSpanish
+            key = `./${word.spanish}.mp3`;
+        } else {
+            filePath = audioFilesEnglish
+            key = `./${word.english}.mp3`;
+        }
+
+        if (!filePath.keys().includes(key)) {
+            console.log("Audio file not found:", key);
+            console.log(filePath.keys())
+            return;
+        }
+
+        const resolvedFile = filePath(key);
+
+        audioPlayer.replace(resolvedFile);
+        audioPlayer.play();
     }
+    //////////////////// //////////////////// //////////////////// 
 
     const feedbackMessage = 
         isCorrect === null ? '' :
@@ -125,7 +163,7 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
                     </View>
                 )}
                 <View style={styles.checkAudioButtons}>
-                    <Pressable onPress={() => playAudio(word.spanish)}>
+                    <Pressable onPress={() => playAudio(word)}>
                         <View style={[styles.checkButton, isCorrect === true && styles.disappear]}>
                             <Text style={styles.checkButtonText}>Audio</Text>
                             <Image
@@ -239,11 +277,11 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
             fontSize: 18,
         },
         audioImage: {
-            height: 22,
-            width: 22,
+            height: 25,
+            width: 25,
             borderWidth: 1,
             borderColor: colours.WHITEITEM,
-            borderRadius: 10
+            borderRadius: 16,
         },
         inputBoxLabel: {
             color: colours.NAVYFOREGROUND,
