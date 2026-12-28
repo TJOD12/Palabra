@@ -82,6 +82,9 @@ export default function VocabScreen() {
         if (nextIndex < currentArray.length) {
             setCurrentIndex(nextIndex);
             setSelectedItem(currentArray[nextIndex]);
+        } else {
+            setCurrentIndex(0);
+            setSelectedItem(currentArray[0]);
         }
     };
 
