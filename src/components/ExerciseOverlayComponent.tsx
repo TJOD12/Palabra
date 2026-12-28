@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import * as colours from '@/constants/colours';
 import { Vocab } from '@/types'
 import { setVocabLearned } from '@/database/databaseInit';
+import { useAudioPlayer } from 'expo-audio';
 
 export type ExerciseOverlayComponentProps = ViewProps & {
     word: Vocab,
@@ -89,6 +90,47 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
         }
     }
 
+    //////////////////// Audio stuff //////////////////// 
+    const audioPlayer = useAudioPlayer(null);
+
+    const audioFilesSpanish = require.context(
+        '../assets/audio/spanish',
+        false,
+        /\.mp3$/
+    );
+
+    const audioFilesEnglish = require.context(
+        '../assets/audio/english',
+        false,
+        /\.mp3$/
+    );
+
+    const playAudio = (word: Vocab) => {
+        console.log("Playing audio for this: ", word);
+        //let filePath = spanish ? audioFilesSpanish : audioFilesEnglish;
+        let filePath;
+        let key;
+        if (spanish) {
+            filePath = audioFilesSpanish
+            key = `./${word.spanish}.mp3`;
+        } else {
+            filePath = audioFilesEnglish
+            key = `./${word.english}.mp3`;
+        }
+
+        if (!filePath.keys().includes(key)) {
+            console.log("Audio file not found:", key);
+            console.log(filePath.keys())
+            return;
+        }
+
+        const resolvedFile = filePath(key);
+
+        audioPlayer.replace(resolvedFile);
+        audioPlayer.play();
+    }
+    //////////////////// //////////////////// //////////////////// 
+
     const feedbackMessage = 
         isCorrect === null ? '' :
         isCorrect ? '¡Correcto!' :
@@ -120,11 +162,23 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
                         </View>
                     </View>
                 )}
-                <Pressable onPress={() => handleCheckRequest(answer)}>
-                    <View style={[styles.checkButton, isCorrect === true && styles.correct]}>
-                        <Text style={styles.checkButtonText}>{isCorrect ? 'Next word →' : 'Check!'}</Text>
-                    </View>
-                </Pressable>
+                <View style={styles.checkAudioButtons}>
+                    <Pressable onPress={() => playAudio(word)}>
+                        <View style={[styles.checkButton, isCorrect === true && styles.disappear]}>
+                            <Text style={styles.checkButtonText}>Audio</Text>
+                            <Image
+                                source={require('../assets/images/audio.png')}
+                                style={styles.audioImage}
+                                resizeMode="cover"
+                            />
+                        </View>
+                    </Pressable>
+                    <Pressable onPress={() => handleCheckRequest(answer)}>
+                        <View style={[styles.checkButton, isCorrect === true && styles.correct]}>
+                            <Text style={styles.checkButtonText}>{isCorrect ? 'Next word →' : 'Check!'}</Text>
+                        </View>
+                    </Pressable>
+                </View>
             </View>
         </View>
     )}
@@ -194,15 +248,25 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
             gap: 20,
             width: '100%'
         },
-        checkButton: {
-            backgroundColor: colours.PINKITEM,
-            justifyContent: 'flex-start',
+        checkAudioButtons: {
+            flexDirection: 'row',
+            gap: 10,
+            justifyContent: 'center',
             alignItems: 'center',
-            padding: 12,
-            borderRadius: 30
+        },
+        checkButton: {
+            flexDirection: 'row',
+            gap: 10,
+            backgroundColor: colours.PINKITEM,
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 10,
+            borderRadius: 30,
+            width: 130
         },
         correct: {
             backgroundColor: colours.GREENSUCCESS,
+            width: '100%'
         },
         incorrect: {
             backgroundColor: 'rgb(212, 16, 32)',
@@ -210,7 +274,14 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
         checkButtonText: {
             color: colours.WHITEITEM,
             fontWeight: 'bold',
-            fontSize: 18
+            fontSize: 18,
+        },
+        audioImage: {
+            height: 25,
+            width: 25,
+            borderWidth: 1,
+            borderColor: colours.WHITEITEM,
+            borderRadius: 16,
         },
         inputBoxLabel: {
             color: colours.NAVYFOREGROUND,
@@ -240,5 +311,8 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
             color: colours.GREENSUCCESS,
             fontSize: 30,
             fontStyle: 'italic',
+        },
+        disappear: {
+            display: 'none'
         }
     })
