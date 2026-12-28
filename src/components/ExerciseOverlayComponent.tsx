@@ -87,6 +87,7 @@ export function ExerciseOverlayComponent({word, spanish, onClose, onMoveOn}: Exe
                     setIsCorrect(false);
                 }
             }
+            setAnswer("");
         }
     }
 

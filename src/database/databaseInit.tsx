@@ -3,15 +3,13 @@ import { categoriesData } from './categories/categories';
 import * as data from '@/database/vocabulary/data'
 import { VocabCardComponentProps } from '@/components/VocabCardComponent';
 import { Vocab } from '@/types';
+import { defaultTabsSlotRender } from 'expo-router/build/ui/TabSlot.js';
 
 export async function databaseInit(db: SQLiteDatabase) {
 
     await db.execAsync(`
         PRAGMA journal_mode = WAL;
         PRAGMA foreign_keys = ON;
-
-        DROP TABLE vocabulary;
-        DROP TABLE category;
 
         CREATE TABLE IF NOT EXISTS category (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,20 +27,40 @@ export async function databaseInit(db: SQLiteDatabase) {
         );
     `);
 
-    let categories = categoriesData
-    await Promise.all(
-        categories.map(element =>
-            insertCategory(db, element.name, element.category)
-        )
-    );
-
-    let vocabLists = [data.casa, data.comida, data.cuerpo, data.entorno, data.animales, data.color, data.trabajo, data.enfermo, data.paises]
-    for (let list of vocabLists) {
-        await Promise.all (
-            list.map(element =>
-                insertVocab(db, element.category, element.spanish, element.english)
+    if (await isEmpty(db)) {
+        let categories = categoriesData
+        await Promise.all(
+            categories.map(element =>
+                insertCategory(db, element.name, element.category)
             )
         );
+
+        let vocabLists = [data.casa, data.comida, data.cuerpo, data.entorno, data.animales, data.color, data.trabajo, data.enfermo, data.paises]
+        for (let list of vocabLists) {
+            await Promise.all (
+                list.map(element =>
+                    insertVocab(db, element.category, element.spanish, element.english)
+                )
+            );
+        }
+    }
+}
+
+async function isEmpty(db: SQLiteDatabase) {
+    try {
+        const result = await db.getFirstAsync<{ count: number }>(
+            `SELECT COUNT(*) as count FROM category`
+        );
+
+        if (result?.count === 0) {
+            return true;
+        } else {
+            console.log('Table is populated');
+            return false;
+        }
+    } catch (error) {
+        console.log('Failed to check table populated: ', error);
+        return false;
     }
 }
 
